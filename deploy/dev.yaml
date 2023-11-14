@@ -1,0 +1,72 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: scheduler
+  namespace: platform
+  labels:
+    app: scheduler
+    service: scheduler
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: scheduler
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: platform-scheduler
+  namespace: platform
+  labels:
+    account: scheduler
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scheduler
+  namespace: platform
+  labels:
+    app: scheduler
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: scheduler
+  template:
+    metadata:
+      labels:
+        app: scheduler
+    spec:
+      serviceAccountName: platform-scheduler
+      containers:
+      - name: scheduler
+        image: 556943855344.dkr.ecr.ap-south-1.amazonaws.com/scheduler-svc:latest-dev
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PROFILE
+          value: "dev"
+---
+apiVersion: networking.istio.io/v1alpha3
+kind: VirtualService
+metadata:
+  name: scheduler
+  namespace: platform
+spec:
+  hosts:
+  - "api-dev.sportstech.app"
+  gateways:
+  - httpsgateway
+  http:
+  - match:
+    - uri:
+        prefix: /scheduler-svc
+    rewrite:
+      uri: " "
+    route:
+    - destination:
+        host: scheduler

@@ -1,4 +1,4 @@
-# scheduler-svc
+# service-template
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.sportstechbrands.com/sportstech-live/scheduler-svc.git
+git remote add origin https://gitlab.sportstechbrands.com/sportstech-live/service-template.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.sportstechbrands.com/sportstech-live/scheduler-svc/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.sportstechbrands.com/sportstech-live/service-template/-/settings/integrations)
 
 ## Collaborate with your team
 
