@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.1.5</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath /> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.sportstech</groupId>
 	<artifactId>scheduler</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>template</name>
+	<name>scheduler-svc</name>
 	<description>Scheduler Service</description>
 	<properties>
 		<java.version>17</java.version>
+		<stl-config.version>0.0.6-SNAPSHOT-1</stl-config.version>
+		<common-model-library.version>0.0.6-SNAPSHOT-1</common-model-library.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -33,6 +36,21 @@
 		</dependency>
 
 		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context-support</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.kafka</groupId>
+			<artifactId>spring-kafka</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+
+		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 		</dependency>
@@ -45,6 +63,25 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
+		</dependency>
+
+		<!-- quartz -->
+		<dependency>
+			<groupId>org.quartz-scheduler</groupId>
+			<artifactId>quartz</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>com.mchange</groupId>
+			<artifactId>c3p0</artifactId>
+			<version>0.9.5.2</version>
+		</dependency>
+
+		<!-- https://mvnrepository.com/artifact/com.beust/jcommander -->
+		<dependency>
+			<groupId>com.beust</groupId>
+			<artifactId>jcommander</artifactId>
+			<version>1.82</version>
 		</dependency>
 
 		<!--Security Dependencies-->
@@ -68,9 +105,17 @@
 		<dependency>
 			<groupId>com.sportstech</groupId>
 			<artifactId>config</artifactId>
-			<version>0.0.1-SNAPSHOT-feature-1221115046-6</version>
+			<version>${stl-config.version}</version>
 		</dependency>
 		
+		
+		<!-- SportsTech  Dependencies-->
+		<dependency>
+			<groupId>com.sportstech</groupId>
+			<artifactId>common-model-library</artifactId>
+			<version>${common-model-library.version}</version>
+		</dependency>
+
 		<!--Test Dependencies-->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -78,39 +123,52 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>io.awspring.cloud</groupId>
+				<artifactId>spring-cloud-aws-dependencies</artifactId>
+				<version>3.0.3</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
-	            <executions>
-	                <execution>
-	                    <goals>
-	                        <goal>repackage</goal>
-	                    </goals>
-	                </execution>
-	            </executions>
+				<configuration>
+					<excludes>
+						<exclude>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+						</exclude>
+					</excludes>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>repackage</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
-			<plugin>
-	            <groupId>org.apache.maven.plugins</groupId>
-	            <artifactId>maven-surefire-plugin</artifactId>
-	            <configuration>
-	                <skipTests>true</skipTests>
-	            </configuration>
-        </plugin>
 		</plugins>
 		<finalName>springbootApp</finalName>
 	</build>
-	
+
 	<repositories>
 		<repository>
 			<id>sportstech-dev-repository</id>
-        	<url>https://sportstech-dev-556943855344.d.codeartifact.ap-south-1.amazonaws.com/maven/sportstech-dev/</url>
+			<url>
+				https://sportstech-dev-556943855344.d.codeartifact.ap-south-1.amazonaws.com/maven/sportstech-dev/</url>
 		</repository>
 		<repository>
 			<id>sportstech-repository</id>
-        	<url>https://sportstech-556943855344.d.codeartifact.eu-central-1.amazonaws.com/maven/sportstech/</url>
+			<url>
+				https://sportstech-556943855344.d.codeartifact.eu-central-1.amazonaws.com/maven/sportstech/</url>
 		</repository>
 	</repositories>
 
