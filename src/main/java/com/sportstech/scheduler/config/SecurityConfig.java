@@ -10,13 +10,15 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-import com.sportstech.config.JWTAuthenticationFilter;
+import com.sportstech.config.auth.JWTAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
 	@Autowired
 	private JWTAuthenticationFilter jwtAuthenticationFilter;
+
 	private static final String[] AUTH_WHITELIST = { "/actuator/*" };
 
 	@Bean
@@ -29,4 +31,5 @@ public class SecurityConfig {
 				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 		return httpSecurity.build();
 	}
+
 }
