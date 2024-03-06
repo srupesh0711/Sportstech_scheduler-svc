@@ -19,7 +19,6 @@ import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sportstech.model.common.SchedulerJobInfo;
 import com.sportstech.model.common.dto.UpdateSchedulerDTO;
 import com.sportstech.scheduler.component.JobScheduleCreator;
@@ -46,9 +45,6 @@ public class SchedulerJobServiceImpl implements SchedulerJobService {
 
 	@Autowired
 	private ApplicationContext context;
-
-	@Autowired
-	private ObjectMapper mapper;
 
 	@Autowired
 	private JobScheduleCreator scheduleCreator;

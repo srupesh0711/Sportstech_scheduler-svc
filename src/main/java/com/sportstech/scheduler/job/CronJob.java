@@ -3,10 +3,10 @@ package com.sportstech.scheduler.job;
 import java.util.Objects;
 
 import org.quartz.DisallowConcurrentExecution;
-import org.quartz.JobDataMap;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -36,19 +36,22 @@ public class CronJob extends QuartzJobBean {
 
 	@Override
 	protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
-		SchedulerJobInfo jobInfo = schedulerRepository.findByJobName(context.getJobDetail().getKey().getName());
+		SchedulerJobInfo jobInfo = schedulerRepository
+				.findByJobNameAndJobGroup(context.getJobDetail().getKey().getName(), context.getJobDetail().getKey().getGroup())
+				.orElseThrow(() -> {
+					throw new ResourceNotFoundException("Job not found");
+				});
 		try {
-			JobDataMap jobDataMap = context.getMergedJobDataMap();
-			String mapData = mapper.writeValueAsString(jobDataMap);
-			log.info(mapData);
-			// kafkaUtil.sendMessage(jobDataMap.get("source_topic").toString(), mapData);
-		} catch (Exception e) {
-			log.error("CronJob :: Exception in executeInternal ", e);
-		} finally {
+			log.info("Scheduler cronjob jobinfo  data map: {}", jobInfo.getJobDataMap());
 			SchedulerEventTrigger eventTrigger = new SchedulerEventTrigger();
 			eventTrigger.setSchedulerJobInfo(jobInfo);
 			eventTrigger.setStatus("TRIGGERED");
-			schedulerEventTriggerRepository.save(eventTrigger);
+			eventTrigger = schedulerEventTriggerRepository.save(eventTrigger);
+			jobInfo.getJobDataMap().getData().setTriggerId(eventTrigger.getId());
+			kafkaUtil.sendMessage(jobInfo.getTriggerTopic(), jobInfo.getJobDataMap());
+		} catch (Exception e) {
+			log.error("CronJob :: Exception in executeInternal ", e);
+		} finally {
 			if (Objects.isNull(context.getNextFireTime())) {
 				jobInfo.setJobStatus("EXECUTED");
 				schedulerRepository.save(jobInfo);

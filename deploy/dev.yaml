@@ -31,7 +31,7 @@ metadata:
   labels:
     app: scheduler
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: scheduler
@@ -50,23 +50,4 @@ spec:
         env:
         - name: PROFILE
           value: "dev"
----
-apiVersion: networking.istio.io/v1alpha3
-kind: VirtualService
-metadata:
-  name: scheduler
-  namespace: platform
-spec:
-  hosts:
-  - "api-dev.sportstech.app"
-  gateways:
-  - httpsgateway
-  http:
-  - match:
-    - uri:
-        prefix: /scheduler-svc
-    rewrite:
-      uri: " "
-    route:
-    - destination:
-        host: scheduler
+
