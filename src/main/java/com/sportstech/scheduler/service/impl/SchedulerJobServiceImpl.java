@@ -19,6 +19,7 @@ import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.sportstech.config.util.AuthUtil;
 import com.sportstech.model.common.SchedulerJobInfo;
 import com.sportstech.model.common.dto.UpdateSchedulerDTO;
 import com.sportstech.scheduler.component.JobScheduleCreator;
@@ -63,6 +64,9 @@ public class SchedulerJobServiceImpl implements SchedulerJobService {
 			} else {
 				scheduleJob.setJobClass(SimpleJob.class.getName());
 				scheduleJob.setCronJob(false);
+			}
+			if (StringUtils.isBlank(scheduleJob.getJobDataMap().getToken())) {
+				scheduleJob.getJobDataMap().setToken(AuthUtil.getAuthToken());
 			}
 			if (scheduleJob.getId() == null) {
 				scheduleNewJob(scheduleJob);
