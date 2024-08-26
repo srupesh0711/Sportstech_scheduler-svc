@@ -10,6 +10,7 @@ import org.springframework.data.rest.webmvc.ResourceNotFoundException;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.util.KafkaUtil;
 import com.sportstech.model.common.SchedulerEventTrigger;
 import com.sportstech.model.common.SchedulerJobInfo;
@@ -33,6 +34,9 @@ public class CronJob extends QuartzJobBean {
 
 	@Autowired
 	private SchedulerRepository schedulerRepository;
+
+	@Autowired
+	private LogUtil log;
 
 	@Override
 	protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
