@@ -50,4 +50,39 @@ spec:
         env:
         - name: PROFILE
           value: "staging"
+        - name: JAVA_OPTS
+          value: "-Xms1g -Xmx1.5g"  # JVM heap size options
+        resources:
+          requests:
+            memory: "1Gi"    
+            cpu: "100m"          
+          limits:
+            memory: "2Gi"     
+            cpu: "300m"          
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stl-challenge-mgmt-hpa
+  namespace: sportstech-live
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: stl-challenge-mgmt
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
 
