@@ -63,13 +63,13 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: stl-challenge-mgmt-hpa
-  namespace: sportstech-live
+  name: scheduler-hpa
+  namespace: platform
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: stl-challenge-mgmt
+    name: scheduler
   minReplicas: 2
   maxReplicas: 5
   metrics:
