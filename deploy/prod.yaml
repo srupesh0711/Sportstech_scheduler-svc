@@ -31,7 +31,7 @@ metadata:
   labels:
     app: scheduler
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: scheduler
@@ -50,4 +50,12 @@ spec:
         env:
         - name: PROFILE
           value: "prod"
-
+     #   - name: JAVA_OPTS
+     #     value: "-Xms2g -Xmx2.5g"  # Set JVM heap size for production
+        resources:
+          requests:
+            memory: "2.5Gi"
+            cpu: "250m"
+    #      limits:
+    #        memory: "3.5Gi"
+    #        cpu: "500m"
