@@ -19,7 +19,6 @@ import org.springframework.scheduling.quartz.SchedulerFactoryBean;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sportstech.config.logging.LogUtil;
 import com.sportstech.config.util.AuthUtil;
 import com.sportstech.model.common.SchedulerJobInfo;
 import com.sportstech.model.common.dto.UpdateSchedulerDTO;
@@ -29,6 +28,9 @@ import com.sportstech.scheduler.job.SimpleJob;
 import com.sportstech.scheduler.repository.SchedulerRepository;
 import com.sportstech.scheduler.service.SchedulerJobService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Transactional
 @Service
 public class SchedulerJobServiceImpl implements SchedulerJobService {
@@ -47,9 +49,6 @@ public class SchedulerJobServiceImpl implements SchedulerJobService {
 
 	@Autowired
 	private JobScheduleCreator scheduleCreator;
-
-	@Autowired
-	private LogUtil log;
 
 	public SchedulerMetaData getMetaData() throws SchedulerException {
 		SchedulerMetaData metaData = scheduler.getMetaData();
@@ -176,7 +175,6 @@ public class SchedulerJobServiceImpl implements SchedulerJobService {
 			jobInfo.setJobStatus("SCHEDULED");
 			log.info("data1: {}", jobInfo.getJobDataMap().getData());
 			jobInfo = schedulerRepository.save(jobInfo);
-			log.info("data: {}", jobInfo.getJobDataMap().getData().getJobData());
 			jobInfo.getJobDataMap().getData().setJobId(jobInfo.getId());
 			jobInfo.setInterfaceName("interface_" + jobInfo.getId());
 			schedulerRepository.save(jobInfo);
